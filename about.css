@@ -1,13 +1,26 @@
-/* Figma “Pages for dev” / about me (129:3349). Images intentionally deferred. */
+/* Static plaid scrapbook composition. Shape boundaries never move while reading. */
 .about-page .page-content{padding-top:150px;padding-bottom:72px}
-.bio{width:380px;max-width:100%}
-.about-page .bio p{font-size:20px;line-height:26px;margin:0 0 28px;display:flow-root}
-.about-page .bio p:last-child{margin-bottom:0}
+.bio{width:640px;max-width:100%;margin-inline:auto}
+.bio-section{display:flow-root;margin-bottom:28px}
+.bio-section:last-child{margin-bottom:0}
+.about-page .bio p{font-size:20px;line-height:26px;margin:0;padding-top:12px}
+.bio-section:first-child p{padding-top:0}
+.bio-cutout{display:block;height:auto;float:right;max-width:32%;margin:0 0 12px 24px;shape-margin:20px;shape-image-threshold:.12}
+.plaid-ruffles{width:130px;shape-outside:url("assets/about/plaid-ruffles.webp")}
+.plaid-shorts{float:left;width:220px;margin:0 28px 12px 0;shape-outside:url("assets/about/plaid-shorts.webp")}
+.plaid-button-up{width:145px;shape-outside:url("assets/about/plaid-button-up.webp")}
+.taobao-skirt{float:left;width:105px;margin:0 28px 12px 0;shape-outside:url("assets/about/taobao-skirt.webp")}
+.plaid-hat{float:left;width:150px;margin:0 24px 12px 0;shape-outside:url("assets/about/plaid-hat.webp")}
+.junya-watanabe-skirt{width:115px;shape-outside:url("assets/about/junya-watanabe-skirt.webp")}
 .bio a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .illuminated-initial{position:relative;float:left;width:72px;height:72px;margin:0 12px 0 0;user-select:none}
 .illuminated-initial>img,.illuminated-initial>svg{position:absolute;inset:0;width:72px;height:72px;display:block}
 .illuminated-initial text{font-family:Henry,serif;font-size:76px;font-weight:400;fill:var(--ink);stroke:var(--paper);stroke-width:2px;stroke-linejoin:round;paint-order:stroke fill}
 @media(max-width:600px){
  .about-page .page-content{padding-top:120px;padding-bottom:64px}
- .about-page .bio p{font-size:18px;line-height:26px}
+ .about-page .bio p{font-size:18px;line-height:26px;padding:0;flex-basis:100%;order:-1;margin-bottom:20px}
+ .bio-section{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0 16px;margin-bottom:36px}
+ .bio-cutout{float:none;shape-outside:none;width:auto;height:240px;max-width:100%;object-fit:contain;margin:0}
+ .plaid-shorts{height:auto;width:250px}
+ .bio-finale .bio-cutout{height:190px}
 }
