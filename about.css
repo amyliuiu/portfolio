@@ -1,26 +1,32 @@
-/* Static plaid scrapbook composition. Shape boundaries never move while reading. */
+/* The biography is one continuous text column; photos are an independent composition. */
 .about-page .page-content{padding-top:150px;padding-bottom:72px}
-.bio{width:640px;max-width:100%;margin-inline:auto}
-.bio-section{display:flow-root;margin-bottom:28px}
-.bio-section:last-child{margin-bottom:0}
-.about-page .bio p{font-size:20px;line-height:26px;margin:0;padding-top:12px}
-.bio-section:first-child p{padding-top:0}
-.bio-cutout{display:block;height:auto;float:right;max-width:32%;margin:0 0 12px 24px;shape-margin:20px;shape-image-threshold:.12}
-.plaid-ruffles{width:130px;shape-outside:url("assets/about/plaid-ruffles.webp")}
-.plaid-shorts{float:left;width:220px;margin:0 28px 12px 0;shape-outside:url("assets/about/plaid-shorts.webp")}
-.plaid-button-up{width:145px;shape-outside:url("assets/about/plaid-button-up.webp")}
-.taobao-skirt{float:left;width:105px;margin:0 28px 12px 0;shape-outside:url("assets/about/taobao-skirt.webp")}
-.plaid-hat{float:left;width:150px;margin:0 24px 12px 0;shape-outside:url("assets/about/plaid-hat.webp")}
-.junya-watanabe-skirt{width:115px;shape-outside:url("assets/about/junya-watanabe-skirt.webp")}
+.about-composition{position:relative;max-width:1240px;min-height:1040px;margin-inline:auto;padding-top:40px}
+.bio{position:relative;z-index:1;width:500px;max-width:100%;margin-inline:auto;display:flow-root}
+.about-page .bio p{font-size:20px;line-height:26px;margin:0 0 24px}
+.about-page .bio p:last-child{margin-bottom:0}
+.bio-photos{position:absolute;inset:0}
+.bio-photos:focus-visible{outline:2px solid #638e9f;outline-offset:6px}
+.bio-cutout{position:absolute;display:block;height:auto;max-width:none}
+.plaid-ruffles{width:200px;left:2%;top:0}
+.plaid-shorts{width:280px;right:0;top:55px}
+.plaid-button-up{width:210px;right:12px;top:245px}
+.plaid-hat{width:250px;left:0;top:360px}
+.taobao-skirt{width:150px;left:10%;top:680px}
+.junya-watanabe-skirt{width:180px;right:44px;top:650px}
 .bio a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .illuminated-initial{position:relative;float:left;width:72px;height:72px;margin:0 12px 0 0;user-select:none}
 .illuminated-initial>img,.illuminated-initial>svg{position:absolute;inset:0;width:72px;height:72px;display:block}
 .illuminated-initial text{font-family:Henry,serif;font-size:76px;font-weight:400;fill:var(--ink);stroke:var(--paper);stroke-width:2px;stroke-linejoin:round;paint-order:stroke fill}
-@media(max-width:600px){
- .about-page .page-content{padding-top:120px;padding-bottom:64px}
- .about-page .bio p{font-size:18px;line-height:26px;padding:0;flex-basis:100%;order:-1;margin-bottom:20px}
- .bio-section{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0 16px;margin-bottom:36px}
- .bio-cutout{float:none;shape-outside:none;width:auto;height:240px;max-width:100%;object-fit:contain;margin:0}
- .plaid-shorts{height:auto;width:250px}
- .bio-finale .bio-cutout{height:190px}
+@media(max-width:1199px){
+ .about-composition{min-height:0;padding-top:0}
+ /* Keep the complete story together. Large photos live in their own native-scroll strip. */
+ .bio-photos{position:relative;inset:auto;display:flex;align-items:center;gap:28px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin-top:40px;padding:8px 0 20px}
+ .bio-photos .bio-cutout{position:static;flex:0 0 auto;width:auto;height:360px;scroll-snap-align:center}
+ .bio-photos .plaid-shorts{width:min(320px,calc(100vw - 40px));height:auto}
 }
+@media(max-width:600px){
+ .about-page .page-content{padding-top:120px;padding-bottom:48px}
+ .about-page .bio p{font-size:18px;line-height:26px;margin-bottom:24px}
+ .bio-photos{gap:24px}
+}
+@media(prefers-reduced-motion:reduce){.bio-photos{scroll-snap-type:none}}
