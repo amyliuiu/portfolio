@@ -61,8 +61,10 @@
 .viewer-media.operations{aspect-ratio:10/7;background:transparent}
 .viewer-media.operations>video{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);object-fit:cover;border-radius:0}
 .viewer-recording{--mockup-width:24.8;--screen-reference:211.6375}
-.viewer-flight{position:fixed;z-index:3;background:#f4f4f4;overflow:hidden;pointer-events:none;border-radius:4px}
-.viewer-flight>canvas,.viewer-flight>img{display:block;width:100%;height:100%;object-fit:contain}
+.viewer-flight{position:fixed;z-index:3;contain:strict;pointer-events:none}
+.flight-background,.flight-content{position:absolute;left:0;top:0;transform-origin:0 0}
+.flight-content{overflow:hidden}
+.flight-content>canvas,.flight-content>img{display:block;width:100%;height:100%;object-fit:contain}
 html.viewer-open .primary-nav{right:calc(var(--gutter) + var(--viewer-scrollbar,0px))}
 @media(max-width:1000px) and (min-width:701px){.project-panel{grid-template-columns:minmax(0,1fr) 240px}}
 @media(max-width:700px){

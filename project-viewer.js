@@ -97,19 +97,17 @@
   root.style.overflow=saved.root;body.style.overflow=saved.body;body.style.paddingRight=saved.padding;root.classList.remove('viewer-open');root.style.removeProperty('--viewer-scrollbar');
   scrollTo({left:saved.x,top:saved.y,behavior:'instant'});
  }
- function snapshot(video){
-  const frame=document.createElement('div');frame.className='viewer-flight';frame.setAttribute('aria-hidden','true');
-  if(video.readyState>=2){const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);frame.append(canvas);}
-  else{const img=new Image();img.src=video.poster;img.alt='';frame.append(img);}
-  dialog.append(frame);flight=frame;return frame;
+ const flightAPI=window.ProjectFlight;
+ function startFlight(from,to){
+  const transition=flightAPI?.create(dialog,from,to,animate);if(!transition)return [];
+  flight=transition.node;hero.style.visibility='hidden';return transition.tasks;
  }
- const box=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
  function warmNeighbors(){if(mobile.matches&&carouselAPI)for(const i of [index-1,index+1])if(projects[i])carouselAPI.warmMedia(makeMedia(i));}
  function settleOpen(){stopMotion();setPhase('open');announce();warmNeighbors();}
  async function open(selected){
   if(phase!=='closed')return;
   const token=++run;entry=requested=selected;returnFocus=projects[selected].trigger;
-  const from=projects[selected].card.getBoundingClientRect();render(selected);warmNeighbors();
+  const from=reduced.matches?null:flightAPI?.measure(projects[selected].card);render(selected);warmNeighbors();
   lock();dialog.showModal();returnFocus.setAttribute('aria-expanded','true');setPhase('opening');closeButton.focus({preventScroll:true});
   const sourceVideo=projects[index].card.querySelector('video'),heroVideo=hero.querySelector('video');
   if(sourceVideo&&heroVideo){
@@ -117,11 +115,9 @@
    if(heroVideo.readyState)sync();else{heroVideo.addEventListener('loadedmetadata',sync,{once:true});heroVideo.preload='metadata';heroVideo.load();}
   }
   if(reduced.matches){settleOpen();return;}
-  const tasks=[animate(panel,[{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}])];
-  if(projects[index].id==='shop-discounts'){
-   const ghost=snapshot(sourceVideo);hero.style.visibility='hidden';
-   tasks.push(animate(ghost,[box(from),box(hero.getBoundingClientRect())]),animate(ghost.firstElementChild,[{objectPosition:getComputedStyle(sourceVideo).objectPosition},{objectPosition:getComputedStyle(heroVideo).objectPosition}]));
-  }
+  const to=flightAPI?.measure(hero),visible=from?.visible&&to?.visible;
+  const tasks=visible?startFlight(from,to):[];
+  tasks.push(animate(panel,[{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}]));
   await Promise.all(tasks);if(token===run&&phase==='opening')settleOpen();
  }
  function finishClose(){
@@ -134,14 +130,15 @@
   if(phase==='closed'||phase==='closing')return;
   clearKeyPresses();const token=++run;renderCopy(index);stopMotion();setPhase('closing');
   if(reduced.matches){finishClose();return;}
-  const tasks=[animate(panel,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.98)'}])];
-  if(index===entry&&projects[index].id==='shop-discounts'){
-   const from=hero.getBoundingClientRect(),to=projects[index].card.getBoundingClientRect(),view=gallery.getBoundingClientRect();
-   if(from.top>=Math.max(0,view.top)-1&&from.bottom<=Math.min(innerHeight,view.bottom)+1&&to.bottom>0&&to.top<innerHeight){
-    const video=hero.querySelector('video'),ghost=snapshot(video);hero.style.visibility='hidden';
-    tasks.push(animate(ghost,[box(from),box(to)]),animate(ghost.firstElementChild,[{objectPosition:getComputedStyle(video).objectPosition},{objectPosition:'50% 0%'}]));
+  const tasks=[];
+  if(index===entry){
+   const from=flightAPI?.measure(hero),to=flightAPI?.measure(projects[index].card);
+   if(from?.visible&&to?.visible){
+    if(from.media.tagName==='VIDEO'&&Number.isFinite(to.media.duration))to.media.currentTime=Math.min(from.media.currentTime,Math.max(0,to.media.duration-.01));
+    tasks.push(...startFlight(from,to));
    }
   }
+  tasks.push(animate(panel,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.98)'}]));
   await Promise.all(tasks);if(token===run)finishClose();
  }
  function beginCarousel(direction){
