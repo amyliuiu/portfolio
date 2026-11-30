@@ -4,12 +4,16 @@
 .about-page .bio p{font-size:20px;line-height:28px;margin:0 0 22px}
 .about-page .bio p:last-child{margin-bottom:0}
 .bio-cutout{display:block;float:right;width:28%;height:auto;margin:10px 0 18px 22px;shape-image-threshold:.12;shape-margin:18px}
-.plaid-ruffles{width:30%;margin-top:0;shape-outside:url("assets/about/plaid-ruffles.webp")}
-.plaid-shorts{float:left;width:36%;margin:14px 22px 18px 0;shape-outside:url("assets/about/plaid-shorts.webp")}
+.plaid-ruffles{float:left;width:30%;margin:0 22px 18px 0;shape-outside:url("assets/about/plaid-ruffles.webp")}
+.plaid-shorts{float:right;width:36%;margin:14px 0 18px 22px;shape-outside:url("assets/about/plaid-shorts.webp")}
 .plaid-button-up{float:left;clear:left;width:26%;margin:20px 22px 18px 0;shape-outside:url("assets/about/plaid-button-up.webp")}
 .taobao-skirt{clear:right;width:19%;shape-outside:url("assets/about/taobao-skirt.webp")}
-.junya-watanabe-skirt{width:23%;clear:right;shape-outside:url("assets/about/junya-watanabe-skirt.webp")}
+.junya-watanabe-skirt{width:28%;clear:right;shape-outside:url("assets/about/junya-watanabe-skirt.webp")}
 .plaid-hat{float:left;width:31%;clear:left;margin:22px 22px 0 0;shape-outside:url("assets/about/plaid-hat.webp")}
+.story-sentence{opacity:1;filter:none}
+.story-sentence[data-story-state="pending"]{opacity:0;filter:blur(4px)}
+@media(prefers-reduced-motion:reduce){.story-sentence{opacity:1!important;filter:none!important}}
+@media print{.story-sentence{opacity:1!important;filter:none!important}}
 .story-turn{display:block;clear:both;padding-top:24px}
 .bio a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .illuminated-initial{position:relative;float:left;width:72px;height:72px;margin:0 12px 0 0;user-select:none}
@@ -19,10 +23,10 @@
  .about-page .page-content{padding-top:120px;padding-bottom:48px}
  .about-page .bio p{font-size:18px;line-height:26px;margin-bottom:20px}
  .bio-cutout{shape-margin:12px;margin-left:12px;margin-bottom:14px}
- .plaid-ruffles{width:43%}
- .plaid-shorts{width:56%;margin:14px 12px 14px 0;clear:both}
+ .plaid-ruffles{width:43%;margin:0 12px 14px 0}
+ .plaid-shorts{width:56%;margin:14px 0 14px 12px;clear:both}
  .plaid-button-up{width:45%;clear:both;margin:18px 12px 14px 0}
  .taobao-skirt{width:38%;clear:both;margin-top:18px}
- .junya-watanabe-skirt{width:43%;margin-top:20px}
+ .junya-watanabe-skirt{width:50%;margin-top:20px}
  .plaid-hat{width:52%;clear:both;margin:20px 12px 0 0}
 }
