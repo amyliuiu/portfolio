@@ -126,6 +126,16 @@
   function schedule() {
     if (!pending) { pending = true; requestAnimationFrame(render); }
   }
+  // Standalone pages need the exact same sampler, not a hidden homepage hero.
+  if(!landing){
+    const footer=document.querySelector('.footer-art');if(!footer)return;
+    function footerGeometry(){
+      geometry={width:Math.floor(footer.clientWidth/CELL)*CELL,cell:CELL,repeat:REPEAT,
+        warp:along,weft:across.map((color,index)=>index*CELL%HORIZONTAL_PINK_SPACING===HORIZONTAL_PINK_OFFSET?'accent':color)};
+      window.dispatchEvent(new Event('plaid:rendered'));
+    }
+    new ResizeObserver(footerGeometry).observe(footer);footerGeometry();return;
+  }
   new ResizeObserver(schedule).observe(landing);
   document.fonts.ready.then(schedule);
   render();
