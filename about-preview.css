@@ -4,8 +4,8 @@
 .about-page .bio p{font-size:20px;line-height:28px;margin:0 0 22px}
 .about-page .bio p:last-child{margin-bottom:0}
 .bio-cutout{display:block;float:right;width:28%;height:auto;margin:18px 0 18px 22px;shape-outside:var(--cutout-shape) border-box;shape-margin:18px}
-.plaid-ruffles{float:left;margin:18px 22px 18px 0;width:30%;}
-.plaid-shorts{float:right;width:36%;}
+.plaid-ruffles{float:right;width:30%;}
+.plaid-shorts{float:left;margin:18px 22px 18px 0;width:36%;}
 .plaid-button-up{float:left;margin:18px 22px 18px 0;clear:left;width:21%;}
 .junya-watanabe-skirt{width:28%;clear:right;}
 .plaid-hat{float:left;margin:18px 22px 18px 0;width:31%;clear:left;}
@@ -25,7 +25,7 @@
  .about-page .page-content{padding-top:120px;padding-bottom:48px}
  .about-page .bio p{font-size:18px;line-height:26px;margin-bottom:20px}
  .bio-cutout{shape-margin:14px;margin:18px 0 18px 16px}
- .plaid-ruffles,.plaid-button-up,.plaid-hat{margin:18px 16px 18px 0}
+ .plaid-shorts,.plaid-button-up,.plaid-hat{margin:18px 16px 18px 0}
  .plaid-ruffles{width:43%}
  .plaid-shorts{width:56%;clear:both}
  .plaid-button-up{width:36%;clear:both}
