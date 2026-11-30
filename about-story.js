@@ -1,7 +1,7 @@
-// Preview-only, once-per-sentence reveals. Inline spans preserve silhouette wrapping.
+// Preview-only sentence + photo reveals. Reserved float geometry never animates.
 (()=>{
  'use strict';
- const sentences=[...document.querySelectorAll('.story-sentence')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const sentences=[...document.querySelectorAll('.story-sentence,.bio-cutout,.illuminated-initial')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
  if(!sentences.length||reduced.matches||!Element.prototype.animate)return;
  const pending=new Set(sentences),active=new Map();let frame=0;
  function settle(node){
@@ -14,12 +14,13 @@
   const cutoff=innerHeight*.88;
   // Read all geometry first, then write animation state.
   const entering=[...pending].map(node=>({node,rect:node.getBoundingClientRect()})).filter(item=>item.rect.top<cutoff);
-  let order=0;
+  const firstTop=Math.min(...entering.map(item=>item.rect.top));
   for(const {node,rect} of entering){
    pending.delete(node);
    if(rect.top<0){settle(node);continue;}
    node.dataset.storyState='revealing';
-   const a=node.animate([{opacity:0,filter:'blur(4px)'},{opacity:1,filter:'blur(0px)'}],{duration:620,delay:Math.min(order++*85,255),easing:'cubic-bezier(.2,.65,.3,1)',fill:'both'});
+   const blur=node.matches('.story-sentence')?4:0;
+   const a=node.animate([{opacity:0,filter:`blur(${blur}px)`},{opacity:1,filter:'blur(0px)'}],{duration:1400,delay:Math.min(Math.max(0,Math.round((rect.top-firstTop)/72))*120,360),easing:'cubic-bezier(.25,.1,.25,1)',fill:'both'});
    active.set(node,a);a.finished.then(()=>{if(active.get(node)===a){settle(node);cleanup();}},()=>{});
   }
   // Fast scrolling must not leave an earlier sentence blurry above the viewport.
