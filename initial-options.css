@@ -1,0 +1,20 @@
+.study-page .page-content{width:100%;max-width:1200px;align-self:center;padding-top:140px;animation:none}
+.study-heading{max-width:650px;margin-bottom:40px}
+.study-heading .eyebrow,.sample-label{font:14px/20px Henry,serif;letter-spacing:.06em;color:#707070}
+.study-heading h1{font-size:36px;margin:12px 0 16px}
+.study-heading>p:not(.eyebrow),.study-description,.study-note{font-family:"EB Garamond",Georgia,serif}
+.study-heading .study-status{font-size:17px;margin-top:12px;color:#707070}
+.study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.study-card{border:1px solid #e5e5e5;border-radius:8px;padding:28px}
+.study-card h2{font:24px/30px Henry,serif;margin:0 0 8px}
+.study-card .study-description{font-size:18px;line-height:24px;min-height:48px}
+.study-detail{display:flex;align-items:center;gap:28px;margin:28px 0 32px}
+.detail-stage{width:156px;height:156px;flex:none}
+.detail-stage .illuminated-initial{float:none;display:block;transform:scale(2);transform-origin:top left;margin:0}
+.study-detail .detail-label{font:italic 16px/24px Henry,serif;color:#707070}
+.study-card .sample-label{font-size:12px;line-height:20px;margin:0 0 16px}
+.sample{display:flow-root}
+.study-page .sample p{font:400 20px/28px "EB Garamond",Georgia,serif;margin:0}
+.study-page .study-note{max-width:700px;font-size:18px;line-height:26px;margin:32px 0 0}
+@media(max-width:800px){.study-grid{grid-template-columns:1fr}.study-page .page-content{padding-top:120px}}
+@media(max-width:600px){.study-card{padding:20px}.study-heading h1{font-size:30px}.study-detail{gap:16px}.detail-stage{width:144px;height:144px}.study-detail .detail-label{font-size:14px;line-height:22px}.study-page .sample p{font-size:18px;line-height:26px}}
