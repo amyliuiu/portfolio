@@ -1,4 +1,4 @@
-// Preview-only sentence + photo reveals. Reserved float geometry never animates.
+// Storybook sentence + photo reveals. Reserved float geometry never animates.
 (()=>{
  'use strict';
  const sentences=[...document.querySelectorAll('.story-sentence,.bio-cutout,.illuminated-initial')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
