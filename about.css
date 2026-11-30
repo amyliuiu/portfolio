@@ -11,7 +11,8 @@
 .plaid-hat{float:left;margin:18px 22px 18px 0;width:31%;clear:left;}
 .story-sentence,.story-word{opacity:1;filter:none}
 .story-word{display:inline}
-.story-sentence[data-story-state="pending"] a{text-decoration-color:transparent}
+/* Keep hidden/blurred links from leaving isolated underline marks. */
+.story-sentence[data-story-state="pending"] a,.story-sentence a:has(.story-word:not([data-story-state="shown"])){text-decoration-color:transparent}
 .story-word[data-story-state="pending"]{opacity:0;filter:blur(4px)}
 .bio-cutout[data-story-state="pending"],.illuminated-initial[data-story-state="pending"]{opacity:0}
 @media(prefers-reduced-motion:reduce){.story-sentence,.story-word,.bio-cutout,.illuminated-initial{opacity:1!important;filter:none!important}}

@@ -19,46 +19,65 @@
   }
   groups.set(sentence,words);sentence.dataset.storyState='pending';
  }
- const items=[...owners.keys(),...document.querySelectorAll('.bio-cutout,.illuminated-initial')];
- const pending=new Set(items),active=new Map();let frame=0;
+ const photos=[...document.querySelectorAll('.bio-cutout,.illuminated-initial')];
+ const items=[...owners.keys(),...photos],pending=new Set(items),active=new Map();
+ let frame=0,started=false,bootTimer=0,lineTail=0;
  function settle(node){
   pending.delete(node);const animation=active.get(node);active.delete(node);animation?.cancel();node.dataset.storyState='shown';
   const owner=owners.get(node);
-  if(owner&&groups.get(owner).every(word=>word.dataset.storyState==='shown')){owner.dataset.storyState='shown';schedule();}
+  if(owner&&groups.get(owner).every(word=>word.dataset.storyState==='shown'))owner.dataset.storyState='shown';
  }
  function cleanup(){if(pending.size||active.size)return;removeEventListener('scroll',schedule);removeEventListener('resize',schedule);}
- function showAll(){items.forEach(settle);cancelAnimationFrame(frame);frame=0;cleanup();}
- function animate(node,duration,delay){
-  pending.delete(node);node.dataset.storyState='revealing';
-  const animation=node.animate([{opacity:0,filter:`blur(${owners.has(node)?4:0}px)`},{opacity:1,filter:'blur(0px)'}],{duration,delay,easing:'cubic-bezier(.25,.1,.25,1)',fill:'both'});
+ function showAll(){started=true;clearTimeout(bootTimer);items.forEach(settle);cancelAnimationFrame(frame);frame=0;cleanup();}
+ function animate(node,duration,delay,mode){
+  pending.delete(node);node.dataset.storyState='revealing';node.dataset.storyReveal=mode;
+  const owner=owners.get(node);if(owner)owner.dataset.storyState='revealing';
+  const animation=node.animate([{opacity:0,filter:`blur(${owner?4:0}px)`},{opacity:1,filter:'blur(0px)'}],{duration,delay,easing:'cubic-bezier(.25,.1,.25,1)',fill:'both'});
   active.set(node,animation);animation.finished.then(()=>{if(active.get(node)===animation){settle(node);cleanup();}},()=>{});
  }
- function update(){
-  frame=0;if(document.hidden||reduced.matches){showAll();return;}
-  const cutoff=innerHeight*.88;
-  const next=sentences.find(sentence=>sentence.dataset.storyState!=='shown');
-  const canStart=next?.dataset.storyState==='pending'&&next.getBoundingClientRect().top<cutoff;
-  const wave=canStart?groups.get(next).map(node=>({node,rect:node.getBoundingClientRect()})):[];
-  const photos=[...pending].filter(node=>!owners.has(node)).map(node=>({node,rect:node.getBoundingClientRect()})).filter(item=>item.rect.top<cutoff);
-  const firstTop=Math.min(...[...photos,...wave].filter(item=>item.rect.top>=0).map(item=>item.rect.top));
-  // One entire sentence at a time: a 300ms reading-order wave + 700ms fade.
-  // Scrolling changes eligibility only; it never skips or accelerates queued text.
-  if(canStart){
-   next.dataset.storyState='revealing';
-   let weight=0;const weights=wave.map((item,i)=>{if(i)weight+=1+(item.rect.top>wave[i-1].rect.top+2?.8:0);return weight;});
-   wave.forEach((item,i)=>animate(item.node,700,weight?300*weights[i]/weight:0));
+ function update(initial=false){
+  frame=0;if(!started)return;if(document.hidden||reduced.matches){showAll();return;}
+  const cutoff=initial?innerHeight:innerHeight*.88;
+  const allWords=[...owners.keys()].map(node=>({node,rect:node.getBoundingClientRect()}));
+  const entering=allWords.filter(item=>pending.has(item.node)&&item.rect.top<cutoff);
+  const imageRects=photos.filter(node=>pending.has(node)).map(node=>({node,rect:node.getBoundingClientRect()}));
+  const plans=new Map(),rows=[];
+  entering.sort((a,b)=>Math.abs(a.rect.top-b.rect.top)>2?a.rect.top-b.rect.top:a.rect.left-b.rect.left);
+  for(const item of entering){
+   let row=rows.at(-1);if(!row||Math.abs(row[0].rect.top-item.rect.top)>2){row=[];rows.push(row);}row.push(item);
   }
-  // Photos keep their 1.4s fades; the initial follows the faster opening text.
-  for(const {node,rect} of photos)animate(node,node.matches('.illuminated-initial')?700:1400,Number.isFinite(firstTop)?Math.min(Math.max(0,Math.round((rect.top-firstTop)/72))*120,360):0);
+  const now=performance.now(),base=initial||!lineTail?0:Math.max(0,lineTail-now+90),rowStep=Math.min(90,240/Math.max(1,rows.length-1));
+  rows.forEach((row,index)=>{
+   const delay=initial?0:base+index*rowStep;
+   row.forEach((item,i)=>plans.set(item.node,{duration:initial?600:700,delay:delay+(initial?0:160*i/Math.max(1,row.length-1)),mode:initial?'initial':'scroll',rowDelay:delay}));
+  });
+  if(!initial&&rows.length)lineTail=now+base+(rows.length-1)*rowStep;
+  // Pair each cutout with the nearest visual text row, rather than its DOM
+  // paragraph: floats can extend alongside a later paragraph at narrow widths.
+  const imagePlans=[];
+  for(const {node,rect} of imageRects){
+   if(rect.top>=(initial?cutoff:innerHeight))continue;
+   if(initial){imagePlans.push({node,duration:600,delay:0,mode:'initial'});continue;}
+   let anchor=null,distance=Infinity;
+   for(const item of allWords){const d=Math.abs(item.rect.top-rect.top);if(d<distance-2){anchor=item.node;distance=d;}}
+   if(!anchor)continue;
+   const plan=plans.get(anchor);
+   if(plan)imagePlans.push({node,duration:860,delay:plan.rowDelay,mode:'scroll'});
+   else if(!pending.has(anchor))imagePlans.push({node,duration:860,delay:0,mode:'scroll'});
+  }
+  for(const [node,plan] of plans)animate(node,plan.duration,plan.delay,plan.mode);
+  for(const plan of imagePlans)animate(plan.node,plan.duration,plan.delay,plan.mode);
   cleanup();
  }
- function schedule(){if(!frame&&(pending.size||active.size))frame=requestAnimationFrame(update);}
+ function schedule(){if(started&&!frame&&(pending.size||active.size))frame=requestAnimationFrame(()=>update());}
+ function start(){if(started)return;started=true;clearTimeout(bootTimer);update(true);}
  items.forEach(node=>node.dataset.storyState='pending');
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
  document.addEventListener('focusin',event=>{const sentence=event.target.closest('.story-sentence');if(groups.has(sentence)){groups.get(sentence).forEach(settle);cleanup();}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)showAll();});
  addEventListener('pagehide',showAll);addEventListener('beforeprint',showAll);reduced.addEventListener('change',()=>{if(reduced.matches)showAll();});
- document.fonts.ready.then(schedule);
  document.querySelectorAll('.bio-cutout').forEach(image=>image.addEventListener('load',schedule,{once:true}));
- update();
+ // Measure real font metrics before classifying the first screen, with a bounded
+ // fallback so slow font delivery cannot strand readable content.
+ bootTimer=setTimeout(start,700);document.fonts.ready.then(start,start);
 })();
