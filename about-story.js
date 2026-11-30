@@ -49,7 +49,7 @@
   const now=performance.now(),base=initial||!lineTail?0:Math.max(0,lineTail-now+90),rowStep=Math.min(90,240/Math.max(1,rows.length-1));
   rows.forEach((row,index)=>{
    const delay=initial?0:base+index*rowStep;
-   row.forEach((item,i)=>plans.set(item.node,{duration:initial?600:700,delay:delay+(initial?0:160*i/Math.max(1,row.length-1)),mode:initial?'initial':'scroll',rowDelay:delay}));
+   row.forEach((item,i)=>plans.set(item.node,{duration:initial?800:700,delay:delay+(initial?0:160*i/Math.max(1,row.length-1)),mode:initial?'initial':'scroll',rowDelay:delay}));
   });
   if(!initial&&rows.length)lineTail=now+base+(rows.length-1)*rowStep;
   // Pair each cutout with the nearest visual text row, rather than its DOM
@@ -57,7 +57,7 @@
   const imagePlans=[];
   for(const {node,rect} of imageRects){
    if(rect.top>=(initial?cutoff:innerHeight))continue;
-   if(initial){imagePlans.push({node,duration:600,delay:0,mode:'initial'});continue;}
+   if(initial){imagePlans.push({node,duration:800,delay:0,mode:'initial'});continue;}
    let anchor=null,distance=Infinity;
    for(const item of allWords){const d=Math.abs(item.rect.top-rect.top);if(d<distance-2){anchor=item.node;distance=d;}}
    if(!anchor)continue;
