@@ -9,11 +9,12 @@
 .plaid-button-up{float:left;margin:18px 22px 18px 0;clear:left;width:21%;}
 .junya-watanabe-skirt{width:28%;clear:right;}
 .plaid-hat{float:left;margin:18px 22px 18px 0;width:31%;clear:left;}
-.story-sentence{opacity:1;filter:none}
-.story-sentence[data-story-state="pending"]{opacity:0;filter:blur(4px)}
+.story-sentence,.story-word{opacity:1;filter:none}
+.story-word{display:inline}
+.story-word[data-story-state="pending"]{opacity:0;filter:blur(4px)}
 .bio-cutout[data-story-state="pending"],.illuminated-initial[data-story-state="pending"]{opacity:0}
-@media(prefers-reduced-motion:reduce){.story-sentence,.bio-cutout,.illuminated-initial{opacity:1!important;filter:none!important}}
-@media print{.story-sentence,.bio-cutout,.illuminated-initial{opacity:1!important;filter:none!important}}
+@media(prefers-reduced-motion:reduce){.story-sentence,.story-word,.bio-cutout,.illuminated-initial{opacity:1!important;filter:none!important}}
+@media print{.story-sentence,.story-word,.bio-cutout,.illuminated-initial{opacity:1!important;filter:none!important}}
 .bio a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .illuminated-initial{--initial-size:78px;position:relative;float:left;width:var(--initial-size);height:var(--initial-size);margin:0 12px 0 0;user-select:none}
 .illuminated-initial>picture{display:contents}
