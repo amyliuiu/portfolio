@@ -47,7 +47,7 @@
   return {card,trigger,name,id:card.dataset.asset,date:'',caption:'',...projectCopy[card.dataset.asset]};
  });
  const announcement=document.createElement('div');announcement.className='sr-only';announcement.setAttribute('role','status');dialog.append(announcement);
- let index=1,requested=1,entry=1,phase='closed',run=0,animations=[],flight=null,returnFocus=null,locked=null,outsideDown=false,gesture=null;
+ let index=1,requested=1,entry=1,phase='closed',run=0,animations=[],returnFocus=null,locked=null,outsideDown=false,gesture=null;
  let hero=gallery.firstElementChild,carousel=null;
  const details=dialog.querySelector('.viewer-details'),carouselAPI=window.ProjectCarousel;
  dialog.dataset.input='keyboard';
@@ -59,8 +59,8 @@
  },true);
  const notify=()=>document.dispatchEvent(new Event('project-viewer:change'));
  function setPhase(value){phase=value;dialog.dataset.phase=value;notify();}
- function stopMotion(){clearIconPress();animations.forEach(a=>a.cancel());animations=[];flight?.remove();flight=null;carousel?.destroy();carousel=null;[gallery,...copyNodes].forEach(n=>n.style.opacity='');if(hero)hero.style.visibility='';}
- function animate(node,frames,duration=360,easing='ease-in-out'){const a=node.animate(frames,{duration,easing,fill:'both'});animations.push(a);return a.finished.catch(()=>{});}
+ function stopMotion(){clearIconPress();animations.forEach(a=>a.cancel());animations=[];carousel?.destroy();carousel=null;[gallery,...copyNodes].forEach(n=>n.style.opacity='');if(hero)hero.style.visibility='';}
+ function animate(node,frames,duration,easing){const a=node.animate(frames,{duration,easing,fill:'both'});animations.push(a);return a.finished.catch(()=>{});}
  function announce(){announcement.textContent=projects[index].name+', project '+(index+1)+' of '+projects.length;}
  function makeMedia(selected){
   const project=projects[selected];let media;
@@ -97,11 +97,6 @@
   root.style.overflow=saved.root;body.style.overflow=saved.body;body.style.paddingRight=saved.padding;root.classList.remove('viewer-open');root.style.removeProperty('--viewer-scrollbar');
   scrollTo({left:saved.x,top:saved.y,behavior:'instant'});
  }
- const flightAPI=window.ProjectFlight;
- function startFlight(from,to){
-  const transition=flightAPI?.create(dialog,from,to,animate);if(!transition)return [];
-  flight=transition.node;hero.style.visibility='hidden';return transition.tasks;
- }
  function warmNeighbors(){if(mobile.matches&&carouselAPI)for(const i of [index-1,index+1])if(projects[i])carouselAPI.warmMedia(makeMedia(i));}
  function settleOpen(){stopMotion();setPhase('open');announce();warmNeighbors();}
  async function open(selected){
@@ -115,8 +110,8 @@
    if(heroVideo.readyState)sync();else{heroVideo.addEventListener('loadedmetadata',sync,{once:true});heroVideo.preload='metadata';heroVideo.load();}
   }
   if(reduced.matches){settleOpen();return;}
-  // Open as one nearly full-size surface; no thumbnail flight or moving inner media.
-  await animate(panel,[{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}],240,'cubic-bezier(.16,1,.3,1)');
+  // A more visible 90% entrance, decelerating into place as one surface.
+  await animate(panel,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],500,'cubic-bezier(.16,1,.3,1)');
   if(token===run&&phase==='opening')settleOpen();
  }
  function finishClose(){
@@ -127,18 +122,16 @@
  }
  async function close(){
   if(phase==='closed'||phase==='closing')return;
+  // Sample before cancellation so closing mid-entrance never snaps to full size.
+  const current=getComputedStyle(panel),from={opacity:current.opacity,transform:current.transform==='none'?'scale(1)':current.transform};
   clearKeyPresses();const token=++run;renderCopy(index);stopMotion();setPhase('closing');
   if(reduced.matches){finishClose();return;}
-  const tasks=[];
   if(index===entry){
-   const from=flightAPI?.measure(hero),to=flightAPI?.measure(projects[index].card);
-   if(from?.visible&&to?.visible){
-    if(from.media.tagName==='VIDEO'&&Number.isFinite(to.media.duration))to.media.currentTime=Math.min(from.media.currentTime,Math.max(0,to.media.duration-.01));
-    tasks.push(...startFlight(from,to));
-   }
+   const source=hero.querySelector('video'),target=projects[index].card.querySelector('video');
+   if(source&&target&&Number.isFinite(target.duration))target.currentTime=Math.min(source.currentTime,Math.max(0,target.duration-.01));
   }
-  tasks.push(animate(panel,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.98)'}]));
-  await Promise.all(tasks);if(token===run)finishClose();
+  await animate(panel,[from,{opacity:0,transform:'scale(.9)'}],250,'ease-in');
+  if(token===run)finishClose();
  }
  function beginCarousel(direction){
   carousel?.destroy();

@@ -21,8 +21,8 @@
 /* Native dialog gives background inertness and keyboard focus containment. */
 .project-viewer{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:var(--ink);overflow:hidden}
 .project-viewer[open]{display:grid;place-items:center}
-.project-viewer::backdrop{background:rgb(0 0 0 / .23);animation:viewer-shade-in 240ms cubic-bezier(.16,1,.3,1) both}
-.project-viewer[data-phase="closing"]::backdrop{animation:viewer-shade-out 360ms ease-in-out both}
+.project-viewer::backdrop{background:rgb(0 0 0 / .23);animation:viewer-shade-in 500ms cubic-bezier(.16,1,.3,1) both}
+.project-viewer[data-phase="closing"]::backdrop{animation:viewer-shade-out 250ms ease-in both}
 @keyframes viewer-shade-in{from{background:rgb(0 0 0 / 0)}to{background:rgb(0 0 0 / .23)}}
 @keyframes viewer-shade-out{from{background:rgb(0 0 0 / .23)}to{background:rgb(0 0 0 / 0)}}
 .project-panel{--viewer-title-line-height:24px;position:relative;width:min(1343px,calc(100% - 80px));height:min(741px,calc(100dvh - 80px));background:#fff;border-radius:8px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;overflow:hidden}
@@ -61,10 +61,6 @@
 .viewer-media.operations{aspect-ratio:10/7;background:transparent}
 .viewer-media.operations>video{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);object-fit:cover;border-radius:0}
 .viewer-recording{--mockup-width:24.8;--screen-reference:211.6375}
-.viewer-flight{position:fixed;z-index:3;contain:strict;pointer-events:none}
-.flight-background,.flight-content{position:absolute;left:0;top:0;transform-origin:0 0}
-.flight-content{overflow:hidden}
-.flight-content>canvas,.flight-content>img{display:block;width:100%;height:100%;object-fit:contain}
 html.viewer-open .primary-nav{right:calc(var(--gutter) + var(--viewer-scrollbar,0px))}
 @media(max-width:1000px) and (min-width:701px){.project-panel{grid-template-columns:minmax(0,1fr) 240px}}
 @media(max-width:700px){
