@@ -130,7 +130,7 @@
    const source=hero.querySelector('video'),target=projects[index].card.querySelector('video');
    if(source&&target&&Number.isFinite(target.duration))target.currentTime=Math.min(source.currentTime,Math.max(0,target.duration-.01));
   }
-  await animate(panel,[from,{opacity:0,transform:'scale(.9)'}],250,'ease-in');
+  await animate(panel,[from,{opacity:0,transform:'scale(.9)'}],200,'ease-in');
   if(token===run)finishClose();
  }
  function beginCarousel(direction){
