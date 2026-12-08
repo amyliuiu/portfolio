@@ -1,4 +1,4 @@
-// Mobile carousel: move the real media nodes, never replace them with snapshots.
+// Mobile swipe navigation: retain real media nodes, then fade in place on commit.
 (()=>{
  'use strict';
  const warmed=new Map();
@@ -31,14 +31,17 @@
    ready=Promise.all([...preview.querySelectorAll('img')].map(image=>image.decode().catch(()=>{})));
   }
   dialog.dataset.carousel='active';let offset=0,motions=[];
-  const transform=x=>`translate3d(${x}px,0,0)`;
-  function move(dx){offset=target===null?Math.sign(dx)*Math.min(48,Math.abs(dx)*.2):dx;outgoing.style.transform=transform(offset);if(incoming)incoming.style.transform=transform(offset+direction*width);host.dataset.offset=offset;}
+  // Track swipe intent without sliding or resizing the project imagery.
+  function move(dx){offset=target===null?Math.sign(dx)*Math.min(48,Math.abs(dx)*.2):dx;outgoing.style.opacity='1';if(incoming)incoming.style.opacity='0';host.dataset.offset=offset;}
   move(0);
   return {target,width,ready,move,
    async finish(commit){
-    const end=commit?-direction*width:0,duration=commit?Math.max(180,Math.min(320,Math.abs(end-offset)/width*320)):180;
-    const animate=(node,from,to)=>{const a=node.animate([{transform:transform(from)},{transform:transform(to)}],{duration,easing:'cubic-bezier(.22,.75,.2,1)',fill:'forwards'});motions.push(a);return a.finished.catch(()=>{});};
-    await Promise.all([animate(outgoing,offset,end),...(incoming?[animate(incoming,offset+direction*width,end+direction*width)]:[])]);
+    if(!commit||!incoming)return;
+    const animate=(node,from,to,duration)=>{const a=node.animate([{opacity:from},{opacity:to}],{duration,easing:'ease-out',fill:'forwards'});motions.push(a);return a.finished.catch(()=>{});};
+    await animate(outgoing,1,0,120);
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    if(!host.isConnected)return;
+    await animate(incoming,0,1,180);
    },
    commit(){if(preview){gallery.replaceChildren(...preview.childNodes);committed=true;}gallery.style.height=savedHeight;},
    destroy(){motions.forEach(a=>a.cancel());motions=[];if(!committed)gallery.replaceChildren(...old.childNodes);gallery.style.height=savedHeight;host.remove();delete dialog.dataset.carousel;}

@@ -59,8 +59,8 @@
  },true);
  const notify=()=>document.dispatchEvent(new Event('project-viewer:change'));
  function setPhase(value){phase=value;dialog.dataset.phase=value;notify();}
- function stopMotion(){clearIconPress();animations.forEach(a=>a.cancel());animations=[];flight?.remove();flight=null;carousel?.destroy();carousel=null;copyNodes.forEach(n=>n.style.opacity='');if(hero)hero.style.visibility='';}
- function animate(node,frames,duration=360){const a=node.animate(frames,{duration,easing:'ease-in-out',fill:'both'});animations.push(a);return a.finished.catch(()=>{});}
+ function stopMotion(){clearIconPress();animations.forEach(a=>a.cancel());animations=[];flight?.remove();flight=null;carousel?.destroy();carousel=null;[gallery,...copyNodes].forEach(n=>n.style.opacity='');if(hero)hero.style.visibility='';}
+ function animate(node,frames,duration=360,easing='ease-in-out'){const a=node.animate(frames,{duration,easing,fill:'both'});animations.push(a);return a.finished.catch(()=>{});}
  function announce(){announcement.textContent=projects[index].name+', project '+(index+1)+' of '+projects.length;}
  function makeMedia(selected){
   const project=projects[selected];let media;
@@ -107,7 +107,7 @@
  async function open(selected){
   if(phase!=='closed')return;
   const token=++run;entry=requested=selected;returnFocus=projects[selected].trigger;
-  const from=reduced.matches?null:flightAPI?.measure(projects[selected].card);render(selected);warmNeighbors();
+  render(selected);warmNeighbors();
   lock();dialog.showModal();returnFocus.setAttribute('aria-expanded','true');setPhase('opening');closeButton.focus({preventScroll:true});
   const sourceVideo=projects[index].card.querySelector('video'),heroVideo=hero.querySelector('video');
   if(sourceVideo&&heroVideo){
@@ -115,10 +115,9 @@
    if(heroVideo.readyState)sync();else{heroVideo.addEventListener('loadedmetadata',sync,{once:true});heroVideo.preload='metadata';heroVideo.load();}
   }
   if(reduced.matches){settleOpen();return;}
-  const to=flightAPI?.measure(hero),visible=from?.visible&&to?.visible;
-  const tasks=visible?startFlight(from,to):[];
-  tasks.push(animate(panel,[{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}]));
-  await Promise.all(tasks);if(token===run&&phase==='opening')settleOpen();
+  // Open as one nearly full-size surface; no thumbnail flight or moving inner media.
+  await animate(panel,[{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}],240,'cubic-bezier(.16,1,.3,1)');
+  if(token===run&&phase==='opening')settleOpen();
  }
  function finishClose(){
   clearKeyPresses();stopMotion();gesture=null;setPhase('closed');
@@ -161,28 +160,23 @@
   if(commit){current.commit();render(current.target,true);}
   settleOpen();if(requested!==index)switchProject();
  }
- async function fadeTitle(token,change){
-   const fadeOut=copyNodes.map(n=>n.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out',fill:'forwards'}));animations.push(...fadeOut);
+ async function fadeTitle(token,change,nodes=copyNodes){
+   const fadeOut=nodes.map(n=>n.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out',fill:'forwards'}));animations.push(...fadeOut);
    await Promise.all(fadeOut.map(a=>a.finished.catch(()=>{})));if(token!==run)return;
    // Replace the entire text entry together at zero opacity; controls stay visible.
-   copyNodes.forEach(n=>n.style.opacity='0');fadeOut.forEach(a=>a.cancel());
+   nodes.forEach(n=>n.style.opacity='0');fadeOut.forEach(a=>a.cancel());
    change();
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(token!==run)return;
-   const fadeIn=copyNodes.map(n=>n.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-in',fill:'forwards'}));animations.push(...fadeIn);
+   const fadeIn=nodes.map(n=>n.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out',fill:'forwards'}));animations.push(...fadeIn);
    await Promise.all(fadeIn.map(a=>a.finished.catch(()=>{})));if(token!==run)return;
-   copyNodes.forEach(n=>n.style.opacity='1');fadeIn.forEach(a=>a.cancel());
+   nodes.forEach(n=>n.style.opacity='1');fadeIn.forEach(a=>a.cancel());
  }
  async function switchProject(){
-  if(mobile.matches&&!reduced.matches&&carouselAPI){beginCarousel(Math.sign(requested-index));finishCarousel(true,true);return;}
-  const token=++run,direction=Math.sign(requested-index);stopMotion();setPhase('switching');
+  const token=++run;stopMotion();setPhase('switching');
   if(reduced.matches){render(requested);settleOpen();return;}
-  const out=gallery.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:`translateX(${-12*direction}px)`}],{duration:120,easing:'ease-in-out',fill:'both'});animations.push(out);
-  out.finished.catch(()=>{});let mediaIn=Promise.resolve();
-  await fadeTitle(token,()=>{
-   render(requested);out.cancel();
-   mediaIn=animate(gallery,[{opacity:0,transform:`translateX(${12*direction}px)`},{opacity:1,transform:'translateX(0)'}],180);
-  });
-  await mediaIn;if(token!==run)return;
+  // Media and copy share one fade clock and are replaced together at zero opacity.
+  await fadeTitle(token,()=>render(requested),[gallery,...copyNodes]);
+  if(token!==run)return;
   settleOpen();if(requested!==index)switchProject();
  }
  function navigate(delta){
