@@ -110,8 +110,8 @@
    if(heroVideo.readyState)sync();else{heroVideo.addEventListener('loadedmetadata',sync,{once:true});heroVideo.preload='metadata';heroVideo.load();}
   }
   if(reduced.matches){settleOpen();return;}
-  // A more visible 90% entrance, decelerating into place as one surface.
-  await animate(panel,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],500,'cubic-bezier(.16,1,.3,1)');
+  // A 95% entrance, decelerating into place as one surface.
+  await animate(panel,[{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],400,'cubic-bezier(.16,1,.3,1)');
   if(token===run&&phase==='opening')settleOpen();
  }
  function finishClose(){
@@ -130,7 +130,7 @@
    const source=hero.querySelector('video'),target=projects[index].card.querySelector('video');
    if(source&&target&&Number.isFinite(target.duration))target.currentTime=Math.min(source.currentTime,Math.max(0,target.duration-.01));
   }
-  await animate(panel,[from,{opacity:0,transform:'scale(.9)'}],200,'ease-in');
+  await animate(panel,[from,{opacity:0,transform:'scale(.95)'}],150,'ease-in');
   if(token===run)finishClose();
  }
  function beginCarousel(direction){
