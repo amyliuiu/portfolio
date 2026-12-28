@@ -1,0 +1,27 @@
+/* Work gutters and native asset proportions; desktop-only enlarged media. */
+.play-page .page-content{padding:calc(var(--header-height) + 24px) var(--gutter) 64px}
+.play-grid{--columns:3;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:16px;align-items:start}
+.play-grid[data-masonry]{display:block;position:relative}
+.play-grid[data-masonry]>.play-piece{position:absolute}
+.play-piece{position:relative;min-width:0;margin:0;overflow:hidden;border-radius:4px}
+/* Inset stroke on every image and video, without changing media geometry. */
+.play-piece::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(5 41 77 / .1)}
+.play-piece img,.play-piece video{display:block;width:100%;height:auto}
+@media(max-width:1000px){.play-grid{--columns:2}}
+@media(max-width:600px){.play-grid{--columns:1}.play-page .page-content{padding-top:calc(var(--header-height) + 20px);padding-bottom:48px}}
+.play-open{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;padding:0;background:transparent;border-radius:inherit;cursor:zoom-in}
+.play-open[hidden]{display:none}
+.play-open:focus-visible{outline:2px solid #638e9f;outline-offset:-3px}
+.play-viewer{--viewer-title-line-height:24px}
+.play-viewer-stage{display:grid;place-items:center;pointer-events:none}
+.play-viewer-stage>img,.play-viewer-stage>video{display:block;width:auto;height:auto;max-width:calc(100vw - 2 * (var(--gutter) + 40px));max-height:calc(100dvh - 112px);border-radius:4px;background:#fff;pointer-events:auto;box-shadow:0 0 0 1px rgb(5 41 77 / .1)}
+.play-viewer>.viewer-close{position:fixed;top:28px;right:var(--gutter);border:0;padding:0;cursor:pointer}
+.play-viewer .play-viewer-navigation{display:contents}
+.play-viewer-navigation button{position:fixed;top:calc(50% - 12px);z-index:4;border:0;padding:0;cursor:pointer}
+.play-viewer-navigation button:first-child{left:var(--gutter)}
+.play-viewer-navigation button:last-child{right:var(--gutter)}
+.play-viewer .viewer-close::after,.play-viewer .viewer-navigation button::after{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.play-viewer .viewer-navigation button:disabled{opacity:1;cursor:default}
+.play-viewer .viewer-navigation button:disabled img{opacity:.4}
+.play-viewer .viewer-navigation button:focus-visible,.play-viewer[data-input="keyboard"] .viewer-navigation button:focus{outline:2px solid #638e9f;outline-offset:-2px}
+.play-viewer-navigation button::before{content:"";position:absolute;inset:-10px}
