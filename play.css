@@ -25,3 +25,7 @@
 .play-viewer .viewer-navigation button:disabled img{opacity:.4}
 .play-viewer .viewer-navigation button:focus-visible,.play-viewer[data-input="keyboard"] .viewer-navigation button:focus{outline:2px solid #638e9f;outline-offset:-2px}
 .play-viewer-navigation button::before{content:"";position:absolute;inset:-10px}
+@media(prefers-reduced-motion:no-preference){
+ .play-viewer[data-phase="closing"] .viewer-close,.play-viewer[data-phase="closing"] .viewer-navigation button{animation:play-controls-out 150ms ease-in both}
+}
+@keyframes play-controls-out{from{opacity:1}to{opacity:0}}
