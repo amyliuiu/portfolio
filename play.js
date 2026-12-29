@@ -4,18 +4,18 @@
  const grid=document.querySelector('.play-grid');if(!grid)return;
  const items=[...grid.children];let frame=0,signature='';
  function layout(){
-  frame=0;const columns=+getComputedStyle(grid).getPropertyValue('--columns'),width=grid.clientWidth;
+  frame=0;const css=getComputedStyle(grid),columns=+css.getPropertyValue('--columns'),width=grid.clientWidth,gap=parseFloat(css.columnGap),rowGap=parseFloat(css.rowGap);
   if(!width)return;
   if(columns===1){delete grid.dataset.masonry;grid.style.height='';items.forEach(n=>n.removeAttribute('style'));return;}
-  const cell=(width-(columns-1)*16)/columns,heights=Array(columns).fill(0),groups=new Map();
+  const cell=(width-(columns-1)*gap)/columns,heights=Array(columns).fill(0),groups=new Map();
   grid.dataset.masonry='true';items.forEach(n=>n.style.width=cell+'px');
   const sizes=items.map(n=>n.getBoundingClientRect().height);
   items.forEach((item,i)=>{
    let col=+item.dataset.column;
    if(columns===2){const group=item.dataset.group;if(!groups.has(group))groups.set(group,heights.indexOf(Math.min(...heights)));col=groups.get(group);}
-   item.style.left=col*(cell+16)+'px';item.style.top=heights[col]+'px';heights[col]+=sizes[i]+16;
+   item.style.left=col*(cell+gap)+'px';item.style.top=heights[col]+'px';heights[col]+=sizes[i]+rowGap;
   });
-  grid.style.height=Math.max(...heights)-16+'px';
+  grid.style.height=Math.max(...heights)-rowGap+'px';
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(layout);}
  new ResizeObserver(()=>{const next=grid.clientWidth+':'+getComputedStyle(grid).getPropertyValue('--columns');if(next!==signature){signature=next;schedule();}}).observe(grid);

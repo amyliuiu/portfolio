@@ -26,12 +26,38 @@
  for(const event of ['pointerup','pointercancel'])document.addEventListener(event,clearIconPress,true);
  addEventListener('blur',()=>{clearIconPress();clearKeyPresses();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearIconPress();clearKeyPresses();}});
- const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:700px)');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:1000px)');
  const date=dialog.querySelector('#viewer-date'),captionText=dialog.querySelector('.viewer-caption'),copyNodes=[title,date,captionText];
  const projectCopy={
-  'shop-posts':{date:'March 2026',caption:'As Shop evolves into shopping-entertainment, we needed a way to provide fresh, dynamic content beyond product recommendations. Shop Posts serve as the foundation for getting user-generated content onto Shop.'},
-  'shop-discounts':{date:'August 2026',caption:'As merchants began to adopt Shop Posts, they wanted a way to promote not only products, but also discounts and sales. Now, merchants can tag discounts created in the Shopify admin to their posts. Shoppers are able to checkout with discounts automatically applied.'},
- };
+  "shop-web-seo": {
+    "date": "2027",
+    "caption": "Shop is expanding its web presence, leading to more shoppers arriving directly from search engines. These visitors need to quickly understand where they’ve landed and find relevant products.\n\nI’m redesigning category discovery on Shop’s website to support this shift. One improvement is a new hover-based category navigation, replacing static category pills inherited from the mobile app. Previously, shoppers had to click into successive pages to discover what was nested beneath each category. The new interaction exposes those options before they navigate, letting them scan subcategories and jump directly to the area they want."
+  },
+  "shop-posts": {
+    "date": "2026",
+    "caption": "As Shop evolved into shopping-entertainment, we needed a way to provide fresh, dynamic content beyond product recommendations. Shop Posts serve as the foundation for getting user-generated content onto Shop. I designed for both the consumption and creation sides of posts."
+  },
+  "shop-discounts": {
+    "date": "2026",
+    "caption": "I created a sheet and badge system for how discounts appear in Shop, adapted from Shopify’s discount taxonomy. Now, merchants can tag discounts created in the Shopify admin to their posts. Shoppers are able to checkout with discounts automatically applied, or copy and paste codes."
+  },
+  "shop-search": {
+    "date": "2026",
+    "caption": "I designed a system for bringing estimated delivery dates and shipping costs directly into search results, helping shoppers evaluate not just the product, but when it could arrive and how much shipping would cost. Shoppers can also update their delivery address without leaving the results page, so estimates reflect where they want their purchases delivered.\n\nI also worked on personalized product rails within search, introducing relevant recommendations to support discovery alongside more targeted shopping."
+  },
+  "shop-blocks": {
+    "date": "2026",
+    "caption": "I overhauled the user experience of the Shop Store Editor, where merchants customize how their storefronts appear on Shop. The redesign made editing clearer and more predictable, with navigation, settings panels, and drag-and-drop interactions that felt familiar to merchants already managing an online store.\n\nA key focus was helping merchants see exactly how their changes would appear to shoppers. I improved the live preview for store navigation and product collections. Immediate visual feedback, clearer placeholders, and empty states made unfinished content easier to understand.\n\nI also designed customizable content blocks that let merchants add slideshows, images, videos, and shoppable cards to product pages, giving them more flexibility to tell their brand’s story and showcase their products."
+  },
+  "apple-tvos": {
+    "date": "2024",
+    "caption": "During the summer of 2024, I was fortunate to return to Apple as a Human Interface Design Intern on the tvOS team. Over my 12-week internship, I gained experience designing system-level software for the Apple TV 4K and new interaction models. I wore many hats while working on three projects, from visual design to interaction design to user testing.\n\nI designed high-fidelity mockups and user flows for a new tvOS feature, which I pitched to the Director of Engineering. This feature was approved for a future release. Besides spending time in Sketch, I spent most of my internship focusing on the interaction patterns of new and experienced Apple TV users."
+  },
+  "apple-operations": {
+    "date": "2023",
+    "caption": "Over the summer of 2023, I had the fantastic opportunity of working at Apple as a Product Design Intern. This was my first in-person internship experience, and being located in Apple's headquarters meant seeing some really cool stuff. I was tasked with converting an entire design system into dark mode. What initially seemed like a simple project took the whole duration of my internship. I quickly learned that building dark mode was far beyond just changing colors. From day one, I began understanding the complexities of large-scale design systems, analyzing the structure of components layer by layer. In addition to converting over a thousand existing foundations, components, and icons, I kept up with appendages to the design system. I also wrote guidelines and specifications for everything I converted. This dark mode design system is now live for all teams at Apple to use."
+  }
+};
  const discounts=[...gallery.children].map(n=>n.cloneNode(true)),expand=document.querySelector('.project-expand');
  const projects=[...document.querySelectorAll('.work .project-image')].map((card,index)=>{
   const figure=card.closest('figure'),caption=figure.querySelector('figcaption'),name=caption.textContent.trim();
@@ -73,6 +99,11 @@
    stage.querySelectorAll('img').forEach(n=>{n.loading='eager';if(n.srcset){if(mobile.matches){n.src=n.srcset.split(',').at(-1).trim().split(/\s+/)[0];n.removeAttribute('srcset');n.removeAttribute('sizes');}else n.sizes='983px';}});
    media=[stage];
   }
+  if(project.id==='shop-blocks')media.push(document.getElementById('shop-store-editor-media').content.firstElementChild.cloneNode(true));
+  if(project.id==='shop-posts')media.push(...[...document.getElementById('posts-creation-extra-media').content.children].map(n=>n.cloneNode(true)));
+  if(project.id==='shop-search')media.push(document.getElementById('shop-search-extra-media').content.firstElementChild.cloneNode(true));
+  // Additional template media needs the same crisp source choice on tablets/phones.
+  if(mobile.matches)for(const stage of media)for(const img of stage.querySelectorAll('img[srcset]')){img.src=img.srcset.split(',').at(-1).trim().split(/\s+/)[0];img.removeAttribute('srcset');img.removeAttribute('sizes');}
   return media;
  }
  function renderCopy(selected){const project=projects[selected];title.textContent=project.name;date.textContent=project.date;captionText.textContent=project.caption;}
