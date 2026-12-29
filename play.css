@@ -4,8 +4,8 @@
 .play-grid[data-masonry]{display:block;position:relative}
 .play-grid[data-masonry]>.play-piece{position:absolute}
 .play-piece{position:relative;min-width:0;margin:0;overflow:hidden;border-radius:4px}
-/* Inset stroke on every image and video, without changing media geometry. */
-.play-piece::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(5 41 77 / .1)}
+/* Explicit border opt-in for WGF stickers and the button video only. */
+.play-piece:is([data-piece="wgf-stickers"],[data-piece="button"])::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(5 41 77 / .1)}
 .play-piece img,.play-piece video{display:block;width:100%;height:auto}
 @media(max-width:1000px){.play-grid{--columns:2}}
 @media(max-width:600px){.play-grid{--columns:1}.play-page .page-content{padding-top:calc(var(--header-height) + 20px);padding-bottom:48px}}
@@ -14,7 +14,7 @@
 .play-open:focus-visible{outline:2px solid #638e9f;outline-offset:-3px}
 .play-viewer{--viewer-title-line-height:24px}
 .play-viewer-stage{display:grid;place-items:center;pointer-events:none}
-.play-viewer-stage>img,.play-viewer-stage>video{display:block;width:auto;height:auto;max-width:calc(100vw - 2 * (var(--gutter) + 40px));max-height:calc(100dvh - 112px);border-radius:4px;background:#fff;pointer-events:auto;box-shadow:0 0 0 1px rgb(5 41 77 / .1)}
+.play-viewer-stage>img,.play-viewer-stage>video{display:block;width:auto;height:auto;max-width:calc(100vw - 2 * (var(--gutter) + 40px));max-height:calc(100dvh - 112px);border-radius:4px;background:#fff;pointer-events:auto}
 .play-viewer>.viewer-close{position:fixed;top:28px;right:var(--gutter);border:0;padding:0;cursor:pointer}
 .play-viewer .play-viewer-navigation{display:contents}
 .play-viewer-navigation button{position:fixed;top:calc(50% - 12px);z-index:4;border:0;padding:0;cursor:pointer}
