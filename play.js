@@ -1,4 +1,4 @@
-// Grouped masonry with artwork last. Source order becomes the phone reading order.
+// Balanced masonry: source order controls placement, phone reading and viewer navigation.
 (()=>{
  'use strict';
  const grid=document.querySelector('.play-grid');if(!grid)return;
@@ -7,12 +7,11 @@
   frame=0;const css=getComputedStyle(grid),columns=+css.getPropertyValue('--columns'),width=grid.clientWidth,gap=parseFloat(css.columnGap),rowGap=parseFloat(css.rowGap);
   if(!width)return;
   if(columns===1){delete grid.dataset.masonry;grid.style.height='';items.forEach(n=>n.removeAttribute('style'));return;}
-  const cell=(width-(columns-1)*gap)/columns,heights=Array(columns).fill(0),groups=new Map();
+  const cell=(width-(columns-1)*gap)/columns,heights=Array(columns).fill(0);
   grid.dataset.masonry='true';items.forEach(n=>n.style.width=cell+'px');
   const sizes=items.map(n=>n.getBoundingClientRect().height);
   items.forEach((item,i)=>{
-   let col=+item.dataset.column;
-   if(columns===2){const group=item.dataset.group;if(!groups.has(group))groups.set(group,heights.indexOf(Math.min(...heights)));col=groups.get(group);}
+   const col=heights.indexOf(Math.min(...heights));
    item.style.left=col*(cell+gap)+'px';item.style.top=heights[col]+'px';heights[col]+=sizes[i]+rowGap;
   });
   grid.style.height=Math.max(...heights)-rowGap+'px';
