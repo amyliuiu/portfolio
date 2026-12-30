@@ -2,5 +2,7 @@
 .work-grid[data-masonry]{display:block;position:relative}
 .work-grid[data-masonry]>figure{position:absolute}
 .work-grid .web-seo{aspect-ratio:4/3}
+/* Portrait masonry previews only; expanded-view phone geometry stays independent. */
+.work-grid .project-image:is([data-asset="shop-posts"],[data-asset="shop-search"]){aspect-ratio:7/10;--mockup-width:58;padding-block:0}
 @media(max-width:1000px){.work-grid{--columns:2}}
-@media(max-width:600px){.work-grid{--columns:1}}
+@media(max-width:600px){.work-grid{--columns:1}.work-grid .project-image:is([data-asset="shop-posts"],[data-asset="shop-search"]){aspect-ratio:auto;--mockup-width:71;padding-block:32px}}
