@@ -58,23 +58,23 @@
     "caption": "Over the summer of 2023, I had the fantastic opportunity of working at Apple as a Product Design Intern. This was my first in-person internship experience, and being located in Apple's headquarters meant seeing some really cool stuff. I was tasked with converting an entire design system into dark mode. What initially seemed like a simple project took the whole duration of my internship. I quickly learned that building dark mode was far beyond just changing colors. From day one, I began understanding the complexities of large-scale design systems, analyzing the structure of components layer by layer. In addition to converting over a thousand existing foundations, components, and icons, I kept up with appendages to the design system. I also wrote guidelines and specifications for everything I converted. This dark mode design system is now live for all teams at Apple to use."
   }
 };
- const discounts=[...gallery.children].map(n=>n.cloneNode(true)),expand=document.querySelector('.project-expand');
+ const discounts=[...(document.getElementById('discounts-media')?.content||gallery).children].map(n=>n.cloneNode(true)),expand=document.querySelector('.project-expand');
  const projects=[...document.querySelectorAll('.work .project-image')].map((card,index)=>{
   const figure=card.closest('figure'),caption=figure.querySelector('figcaption'),name=caption.textContent.trim();
   figure.classList.add('project-preview','viewer-ready');
-  const headline=document.createElement('span');headline.className='project-headline';
-  [...caption.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).forEach(n=>headline.append(n));caption.prepend(headline);
+  if(!caption.querySelector('.project-headline')){const headline=document.createElement('span');headline.className='project-headline';[...caption.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).forEach(n=>headline.append(n));caption.prepend(headline);}
   if(!caption.querySelector('.project-expand'))caption.append(expand.cloneNode(true));
   let trigger=figure.querySelector('.project-open');
   if(!trigger){trigger=document.createElement('button');trigger.type='button';trigger.className='project-open';figure.append(trigger);}
   trigger.hidden=false;trigger.dataset.projectIndex=index;trigger.setAttribute('aria-label','Open '+name);trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',dialog.id);trigger.setAttribute('aria-expanded','false');
-  trigger.addEventListener('click',()=>open(index));
+  trigger.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();open(index);});
+  if(trigger.tagName==='A')trigger.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();if(!e.repeat)trigger.click();}});
   trigger.addEventListener('blur',()=>delete trigger.dataset.restoredPointerFocus);
   return {card,trigger,name,id:card.dataset.asset,date:'',caption:'',...projectCopy[card.dataset.asset]};
  });
  const announcement=document.createElement('div');announcement.className='sr-only';announcement.setAttribute('role','status');dialog.append(announcement);
  let index=1,requested=1,entry=1,phase='closed',run=0,animations=[],returnFocus=null,locked=null,outsideDown=false,gesture=null;
- let hero=gallery.firstElementChild,carousel=null;
+ let hero=gallery.firstElementChild,carousel=null,leaving=false;
  const details=dialog.querySelector('.viewer-details'),carouselAPI=window.ProjectCarousel;
  dialog.dataset.input='keyboard';
  document.addEventListener('pointerdown',()=>{dialog.dataset.input='pointer';},{capture:true,passive:true});
@@ -110,7 +110,8 @@
  function render(selected,keepMedia=false){
   index=selected;const project=projects[index];
   if(!keepMedia)gallery.replaceChildren(...makeMedia(selected));hero=gallery.firstElementChild;
-  renderCopy(selected);dialog.dataset.project=project.id;gallery.setAttribute('aria-label',project.name+' media');
+  renderCopy(selected);dialog.dataset.project=project.id;
+  if(document.body.dataset.initialProject){document.title=project.name+' - Amy Liu';history.replaceState(null,'',project.trigger.href);document.querySelector('link[rel="canonical"]').href=new URL(new URL(project.trigger.href).pathname,'https://amyzliu.com').href;dialog.querySelector('.project-page-heading').textContent=project.name;}gallery.setAttribute('aria-label',project.name+' media');
   gallery.scrollTop=panel.scrollTop=0;dialog.querySelector('.viewer-copy').scrollTop=0;
   previous.disabled=index===0;next.disabled=index===projects.length-1;
   if(document.activeElement===previous&&previous.disabled)next.focus({preventScroll:true});
@@ -150,6 +151,7 @@
   if(returnFocus&&dialog.dataset.input==='pointer')returnFocus.dataset.restoredPointerFocus='true';
   dialog.close();unlock();returnFocus?.setAttribute('aria-expanded','false');
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});notify();
+  if(document.body.dataset.initialProject&&!leaving)location.replace('/#work');
  }
  async function close(){
   if(phase==='closed'||phase==='closing')return;
@@ -299,5 +301,8 @@
  });
  reduced.addEventListener('change',()=>{if(reduced.matches)settleMotion();});
  document.addEventListener('visibilitychange',()=>{if(mobile.matches&&document.hidden){gesture=null;settleMotion();}});
- addEventListener('pagehide',()=>{if(phase!=='closed'){run++;finishClose();}});
+ addEventListener('pagehide',()=>{leaving=true;if(phase!=='closed'){run++;finishClose();}});
+ const initial=projects.findIndex(p=>p.id===document.body.dataset.initialProject);
+ if(initial>=0){dialog.close();document.getElementById('work').scrollIntoView({behavior:'instant'});open(initial);}
+ addEventListener('pageshow',e=>{leaving=false;if(e.persisted&&initial>=0&&phase==='closed'){const restored=projects.findIndex(p=>new URL(p.trigger.href).pathname===location.pathname);open(restored>=0?restored:initial);}});
 })();
