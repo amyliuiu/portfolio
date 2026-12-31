@@ -4,5 +4,8 @@
 .work-grid .web-seo{aspect-ratio:4/3}
 /* Portrait masonry previews only; expanded-view phone geometry stays independent. */
 .work-grid .project-image:is([data-asset="shop-posts"],[data-asset="shop-search"]){aspect-ratio:7/10;--mockup-width:58;padding-block:0}
+.work-grid .search-reel{container-type:inline-size}
+.work-grid .search-reel>video{min-width:0;min-height:0}
+@media(max-width:600px){.work-grid .search-reel>video{height:calc(71cqw * 874 / 402)}}
 @media(max-width:1000px){.work-grid{--columns:2}}
 @media(max-width:600px){.work-grid{--columns:1}.work-grid .project-image:is([data-asset="shop-posts"],[data-asset="shop-search"]){aspect-ratio:auto;--mockup-width:71;padding-block:32px}}
