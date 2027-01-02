@@ -31,6 +31,7 @@
 .viewer-title-row{display:grid;grid-template-columns:minmax(0,1fr) var(--viewer-title-line-height);align-items:start;gap:24px}
 .viewer-details h2{color:#000;font-size:20px;line-height:var(--viewer-title-line-height);font-weight:400;margin:0;overflow-wrap:anywhere}
 .viewer-date{font-size:16px;line-height:normal;color:rgb(0 0 0 / .56);margin:4px 0 0}
+.viewer-caption a{text-decoration:underline;text-underline-offset:.12em}
 .viewer-caption{white-space:pre-line;font-size:16px;line-height:20px;color:rgb(0 0 0 / .75);margin:20px 0 0}
 .viewer-date:empty,.viewer-caption:empty{display:none}
 .viewer-navigation{display:flex;justify-content:flex-end;gap:8px;margin-top:auto;padding-top:20px}

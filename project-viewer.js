@@ -31,7 +31,7 @@
  const projectCopy={
   "shop-web-seo": {
     "date": "2027",
-    "caption": "Shop is expanding its web presence, leading to more shoppers arriving directly from search engines. These visitors need to quickly understand where they’ve landed and find relevant products.\n\nI’m redesigning category discovery on Shop’s website to support this shift. One improvement is a new hover-based category navigation, replacing static category pills inherited from the mobile app. Previously, shoppers had to click into successive pages to discover what was nested beneath each category. The new interaction exposes those options before they navigate, letting them scan subcategories and jump directly to the area they want."
+    "caption": "Shop is expanding its web presence, leading to more shoppers arriving directly from search engines. These visitors need to quickly understand where they’ve landed and find relevant products.\n\nI’m redesigning category discovery on Shop.com to support this shift. One improvement is a new hover-based category navigation, replacing static category pills inherited from the mobile app. Previously, shoppers had to click into successive pages to discover what was nested beneath each category. The new interaction exposes those options before they navigate, letting them scan subcategories and jump directly to the area they want."
   },
   "shop-posts": {
     "date": "2026",
@@ -106,7 +106,9 @@
   if(mobile.matches)for(const stage of media)for(const img of stage.querySelectorAll('img[srcset]')){img.src=img.srcset.split(',').at(-1).trim().split(/\s+/)[0];img.removeAttribute('srcset');img.removeAttribute('sizes');}
   return media;
  }
- function renderCopy(selected){const project=projects[selected];title.textContent=project.name;date.textContent=project.date;captionText.textContent=project.caption;}
+ function renderCopy(selected){const project=projects[selected];title.textContent=project.name;date.textContent=project.date;captionText.textContent=project.caption;
+  if(project.id==='shop-web-seo'){const [before,after]=project.caption.split('Shop.com');const link=document.createElement('a');link.href='https://shop.com/';link.target='_blank';link.rel='noopener';link.textContent='Shop.com';captionText.replaceChildren(before,link,after);}
+ }
  function render(selected,keepMedia=false){
   index=selected;const project=projects[index];
   if(!keepMedia)gallery.replaceChildren(...makeMedia(selected));hero=gallery.firstElementChild;
