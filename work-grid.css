@@ -1,6 +1,12 @@
 .work-grid{--columns:3;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:28px 20px;align-items:start}
 .work-grid[data-masonry]{display:block;position:relative}
 .work-grid[data-masonry]>figure{position:absolute}
+/* Safari: stable poster until its first decoded frame has reached the compositor. */
+.work-grid [data-poster-guard]{position:relative}
+.work-grid [data-poster-guard]::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--work-poster) center/contain no-repeat;border-radius:inherit}
+.work-grid .discount-hero[data-poster-guard]::after{background-position:center top}
+.work-grid [data-poster-guard]>video{opacity:0}
+@media(max-width:600px){.work-grid .search-reel[data-poster-guard]::after{inset:32px 0}}
 .work-grid .web-seo{aspect-ratio:4/3}
 /* Portrait masonry previews only; expanded-view phone geometry stays independent. */
 .work-grid .project-image:is([data-asset="shop-posts"],[data-asset="shop-search"]){aspect-ratio:7/10;--mockup-width:58;padding-block:0}

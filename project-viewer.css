@@ -65,6 +65,9 @@
 html.viewer-open .primary-nav{right:calc(var(--gutter) + var(--viewer-scrollbar,0px))}
 /* Halve the next-item peek without changing gallery gaps or cropping media. */
 @media(min-width:1001px){
+ /* 380px = sidebar + gap + panel padding. On short viewports, narrow the panel
+    rather than clipping the first 4:3 frame or changing its aspect ratio. */
+ .project-panel{height:min(762.25px,calc(100dvh - 64px));width:min(1343px,calc(100% - 80px),calc((100dvh - 104px) * 4 / 3 + 380px));grid-template-columns:minmax(0,1fr) 320px}
  .viewer-gallery{container-type:size}
  .viewer-gallery:has(>:nth-child(2))>:is(.viewer-hero:not(.landscape),.viewer-recording){min-height:calc((100cqh + 100cqw * 631 / 981 - 16px) / 2)}
 }
